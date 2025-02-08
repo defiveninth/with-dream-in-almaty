@@ -1,9 +1,10 @@
 import HeaderBox from '@/components/header-box'
 import RightSideBar from '@/components/right-sidebar'
 import TotalBalanceBox from '@/components/total-balance-box'
+import { getLoggedInUser } from '@/lib/actions/user.actions'
 
-const Home = () => {
-  const loggedIn = { firstName: 'XBDURRXUF', lastName: 'I', email: 'abdurrauf.sakenov@capitalclub.com', name: 'XBDURRXUF I' }
+const Home = async () => {
+  const loggedIn = await getLoggedInUser()
 
   return (
     <section className='home'>
@@ -12,7 +13,7 @@ const Home = () => {
           <HeaderBox
             type="greeting"
             title="Welcome"
-            user="XBDURRXUF I"
+            user={ loggedIn?.name || 'Guest' }
             subtext="Access and manage your account and transactions efficiently."
           />
 
