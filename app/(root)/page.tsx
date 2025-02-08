@@ -3,7 +3,7 @@ import RightSideBar from '@/components/right-sidebar'
 import TotalBalanceBox from '@/components/total-balance-box'
 
 const Home = () => {
-  const loggedIn = { firstName: 'XBDURRXUF', lastName: 'I', email: 'abdurrauf.sakenov@capitalclub.com' }
+  const loggedIn = { firstName: 'XBDURRXUF', lastName: 'I', email: 'abdurrauf.sakenov@capitalclub.com', name: 'XBDURRXUF I' }
 
   return (
     <section className='home'>
