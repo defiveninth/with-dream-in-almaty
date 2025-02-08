@@ -2,13 +2,16 @@ import { ReactNode } from 'react'
 import Image from 'next/image'
 import MobileNav from '@/components/mobile-nav'
 import Sidebar from '@/components/sidebar'
+import { getLoggedInUser } from '@/lib/actions/user.actions'
+import { redirect } from 'next/navigation'
 
-export default function Layout({
+export default async function Layout({
 	children,
 }: Readonly<{
 	children: ReactNode
 }>) {
-	const loggedIn = { firstName: 'XBDURRXUF', lastName: 'I' }
+	const loggedIn = await getLoggedInUser()
+	if (!loggedIn) redirect('/sign-in')
 
 	return (
 		<main className="flex h-screen w-full font-inter">
