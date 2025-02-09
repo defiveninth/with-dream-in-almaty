@@ -1,10 +1,14 @@
 import HeaderBox from '@/components/header-box'
 import RightSideBar from '@/components/right-sidebar'
 import TotalBalanceBox from '@/components/total-balance-box'
+import { getAccounts } from '@/lib/actions/bank.actions'
 import { getLoggedInUser } from '@/lib/actions/user.actions'
 
 const Home = async () => {
   const loggedIn = await getLoggedInUser()
+  const accounts = await getAccounts({ userId: loggedIn?.$id })
+
+  if (!accounts) return
 
   return (
     <section className='home'>
