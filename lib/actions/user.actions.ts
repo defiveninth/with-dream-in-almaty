@@ -28,9 +28,9 @@ export const signIn = async ({
 	}
 }
 
-export const signUp = async (userData: SignUpParams) => {
+export const signUp = async ({ password, ...userData }: SignUpParams) => {
 	const CS = await cookies()
-	const { email, password, firstName, lastName } = userData
+	const { email, firstName, lastName } = userData
 	let newUserAccount
 
 	try {
@@ -106,7 +106,7 @@ export const createLinkToken = async (user: User) => {
 			user: {
 				client_user_id: user.$id,
 			},
-			client_name: user.name,
+			client_name: `${user.firstName} ${user.lastName}`,
 			product: ['auth'] as Products[],
 			language: 'en',
 			country_codes: ['US'] as CountryCode[]
