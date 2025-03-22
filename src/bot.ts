@@ -9,7 +9,6 @@ dotenv.config()
 
 const bot = new Telegraf(process.env.CHAINRADAR_TOKEN as string)
 
-// Solana connection (Mainnet for real transactions, change for devnet if testing)
 const connection = new Connection('https://api.mainnet-beta.solana.com')
 
 const userFilePath = path.resolve('users.json')
@@ -36,7 +35,7 @@ const users = loadUserData()
 async function checkPayment(publicKey: string): Promise<boolean> {
 	try {
 		const balance = await connection.getBalance(new PublicKey(publicKey))
-		const solAmount = balance / 1e9 // Convert lamports to SOL
+		const solAmount = balance / 1e9
 		return solAmount >= 0.20
 	} catch (error) {
 		console.error('Error checking payment:', error)
@@ -54,6 +53,8 @@ I help you launch your token on Pump.fun instantly – no hassle, no delays!
 1️⃣ Send Your Token Details – Just tell me the name and symbol.
 2️⃣ Automatic Launch – I’ll create your token on Pump.fun immediately.
 3️⃣ Instant Buy – Secure your supply before sniper bots do!
+
+💰 Subscription Cost: 0.20 SOL/week.
 
 ✅ Ready to launch and pump? Send /launch to get started!
 `)
@@ -74,10 +75,15 @@ bot.command('subscribe', async (ctx) => {
 
 		saveUserData(users)
 
-		return ctx.reply(
-			`💼 To subscribe for *1 month*, send *0\\.20 SOL* to the following address:\\n\\n📤 Public Key: \`${wallet.publicKey}\`\\n\\nOnce you\\'ve sent the payment, send /verify to confirm\\.`,
-			{ parse_mode: 'MarkdownV2' }
-		)
+		return ctx.reply(`
+💼 To subscribe for 𝟭 𝘄𝗲𝗲𝗸, send 𝟬.𝟮𝟬 𝗦𝗢𝗟 to the following address:
+
+📤 Address:
+\`${wallet.publicKey}\`
+
+Once youve sent the payment, send /verify to confirm.`, {
+	parse_mode: 'Markdown'
+		})
 	}
 
 	return ctx.reply('❗ You are already registered. Send /verify to check your payment status.')

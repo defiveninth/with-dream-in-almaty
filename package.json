@@ -4,9 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "ts-node src/bot.ts",
-    "start": "node dist/bot.js",
-    "comp": "npx tsc"
+    "d": "ts-node src/bot.ts",
+    "s": "node dist/bot.js",
+    "c": "npx tsc"
   },
   "keywords": [],
   "author": "",

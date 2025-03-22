@@ -39,7 +39,7 @@ const users = loadUserData();
 async function checkPayment(publicKey) {
     try {
         const balance = await connection.getBalance(new web3_js_1.PublicKey(publicKey));
-        const solAmount = balance / 1e9; // Convert lamports to SOL
+        const solAmount = balance / 1e9;
         return solAmount >= 0.20;
     }
     catch (error) {
@@ -58,8 +58,11 @@ I help you launch your token on Pump.fun instantly – no hassle, no delays!
 2️⃣ Automatic Launch – I’ll create your token on Pump.fun immediately.
 3️⃣ Instant Buy – Secure your supply before sniper bots do!
 
+💰 Subscription Cost: 0.20 SOL/week.
+
 ✅ Ready to launch and pump? Send /launch to get started!
 `));
+// /subscribe command - Request payment for subscription
 bot.command('subscribe', async (ctx) => {
     const userId = ctx.from.id.toString();
     if (!users[userId]) {
@@ -71,10 +74,19 @@ bot.command('subscribe', async (ctx) => {
             privateKey: wallet.privateKey,
         };
         saveUserData(users);
-        return ctx.reply(`💼 To subscribe for *1 month*, send *0\\.20 SOL* to the following address:\\n\\n📤 Public Key: \`${wallet.publicKey}\`\\n\\nOnce you\\'ve sent the payment, send /verify to confirm\\.`, { parse_mode: 'MarkdownV2' });
+        return ctx.reply(`
+💼 To subscribe for 𝟭 𝘄𝗲𝗲𝗸, send 𝟬.𝟮𝟬 𝗦𝗢𝗟 to the following address:
+
+📤 Public Key:
+\`${wallet.publicKey}\`
+
+Once youve sent the payment, send /verify to confirm.`, {
+            parse_mode: 'Markdown'
+        });
     }
     return ctx.reply('❗ You are already registered. Send /verify to check your payment status.');
 });
+// /verify command - Confirm subscription after payment
 bot.command('verify', async (ctx) => {
     const userId = ctx.from.id.toString();
     const user = users[userId];
