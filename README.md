@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+start message:
 
-## Getting Started
+🚀 Welcome to [Your Bot Name]! 🚀
 
-First, run the development server:
+🔹 Catch the Pump – Before the Bots Do! 🔹
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+I’m here to help you instantly buy your own freshly launched coins on Pump.fun – faster than sniper bots!
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+✅ Launch & Buy Instantly – Get ahead of the crowd.
+✅ Secure Your Supply – Grab your tokens the moment they go live.
+✅ Beat the Snipers – No more losing to automated bots.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+💰 Subscription Cost: 0.20 SOL/month.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+🎯 Ready to take control and pump your project? Let’s get started – just type /start to begin!
 
-## Learn More
 
-To learn more about Next.js, take a look at the following resources:
+/start message:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+🚀 Welcome to [Your Bot Name]! 🚀
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+I help you launch your token on Pump.fun instantly – no hassle, no delays!
 
-## Deploy on Vercel
+🔹 How It Works:
+1️⃣ Send Your Token Details – Just tell me the name and symbol.
+2️⃣ Automatic Launch – I’ll create your token on Pump.fun immediately.
+3️⃣ Instant Buy – Secure your supply before sniper bots do!
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+✅ Ready to launch and pump? Send /launch to get started!
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
