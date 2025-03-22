@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "d": "ts-node src/bot.ts",
-    "s": "node dist/bot.js",
+    "start": "npx tsc && node dist/bot.js",
     "c": "npx tsc"
   },
   "keywords": [],
