@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Almaty 3D Explorer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #090d16;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      user-select: none;
+    }
+    canvas { display: block; }
+
+    /* Bottom-Right Square GTA Radar Minimap */
+    #radar-wrap {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      width: 168px;
+      height: 168px;
+      border-radius: 14px;
+      padding: 4px;
+      background: linear-gradient(135deg, rgba(255, 206, 128, 0.55), rgba(40, 60, 95, 0.5));
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      z-index: 15;
+    }
+    #radar {
+      width: 160px;
+      height: 160px;
+      border-radius: 10px;
+      display: block;
+    }
+
+    /* Top-Right Live Game Clock & Sun Cycle Pill */
+    #hud-time-card {
+      position: fixed;
+      right: 24px;
+      top: 24px;
+      background: rgba(10, 15, 25, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 210, 140, 0.25);
+      border-radius: 14px;
+      padding: 10px 18px;
+      color: #f6f4ef;
+      text-align: right;
+      min-width: 190px;
+      z-index: 15;
+      pointer-events: none;
+    }
+    #hud-clock {
+      font-size: 24px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.05em;
+      color: #ffcf82;
+      line-height: 1.15;
+    }
+    .hud-time-meta {
+      margin-top: 3px;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(246, 244, 239, 0.78);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .hud-time-meta span.rate {
+      color: rgba(255, 216, 117, 0.72);
+    }
+
+    /* Bottom-Left Current Location & Apples Pill */
+    #hud-location {
+      position: fixed;
+      left: 24px;
+      bottom: 24px;
+      background: rgba(10, 15, 25, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 210, 140, 0.25);
+      border-radius: 14px;
+      padding: 12px 18px;
+      color: #f6f4ef;
+      text-align: left;
+      min-width: 210px;
+      z-index: 15;
+      pointer-events: none;
+    }
+    #hud-district {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #ffcf82;
+    }
+    .hud-meta {
+      margin-top: 4px;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(246, 244, 239, 0.75);
+      display: flex;
+      justify-content: flex-start;
+      gap: 12px;
+    }
+    .hud-meta b {
+      color: #ffd875;
+    }
+
+    /* Center Discovery Toast */
+    #hud-toast {
+      position: fixed;
+      left: 50%;
+      top: 84px;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(12, 18, 30, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 204, 120, 0.45);
+      border-radius: 999px;
+      padding: 10px 26px;
+      text-align: center;
+      color: #faf7f0;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      pointer-events: none;
+      z-index: 20;
+    }
+    #hud-toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #ffd382;
+    }
+    .toast-sub {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(250, 247, 240, 0.72);
+      margin-top: 2px;
+    }
+
+    /* Context Action Prompt (Sit / Stand) */
+    #hud-prompt {
+      position: fixed;
+      left: 50%;
+      bottom: 88px;
+      transform: translateX(-50%);
+      background: rgba(12, 18, 30, 0.85);
+      border: 1px solid rgba(255, 208, 130, 0.5);
+      border-radius: 10px;
+      padding: 8px 18px;
+      color: #fff3d6;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      pointer-events: none;
+      z-index: 20;
+    }
+    #hud-prompt.visible { opacity: 1; }
+
+    /* Right-Center Compact Controls Bar */
+    #hud-controls {
+      position: fixed;
+      right: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(10, 15, 25, 0.7);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px 14px;
+      color: rgba(246, 244, 239, 0.88);
+      font-size: 12px;
+      line-height: 1.75;
+      z-index: 15;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    #hud-controls.collapsed { opacity: 0.25; }
+    #hud-controls kbd {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: inherit;
+      font-weight: 600;
+      color: #ffd382;
+      margin-right: 3px;
+    }
+
+    /* Subtle initial welcome banner (dismisses automatically on click or key press) */
+    #welcome-banner {
+      position: fixed;
+      left: 50%;
+      bottom: 135px;
+      transform: translateX(-50%);
+      background: rgba(10, 15, 25, 0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 208, 130, 0.38);
+      border-radius: 14px;
+      padding: 14px 24px;
+      color: #faf7f0;
+      text-align: center;
+      z-index: 25;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    #welcome-banner.hidden { opacity: 0; }
+    #welcome-banner h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #ffd382;
+    }
+    #welcome-banner p {
+      margin-top: 4px;
+      font-size: 13px;
+      color: rgba(250, 247, 240, 0.82);
+    }
+
+    /* Fast-Travel Map Modal (M key) */
+    #map-modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(6, 10, 18, 0.72);
+      backdrop-filter: blur(8px);
+      z-index: 40;
+    }
+    #map-modal.open { display: flex; }
+    .map-card {
+      background: #101724;
+      border: 1px solid rgba(255, 208, 130, 0.35);
+      border-radius: 18px;
+      padding: 24px;
+      width: 360px;
+      color: #faf7f0;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .map-card h2 {
+      font-size: 18px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffd382;
+      margin-bottom: 14px;
+    }
+    .warp-btn {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #f6f4ef;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .warp-btn:hover {
+      background: rgba(255, 208, 130, 0.16);
+      border-color: rgba(255, 208, 130, 0.55);
+    }
+    .warp-btn span { color: #ffd382; font-size: 12px; }
+    .map-hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: rgba(246, 244, 239, 0.55);
+      text-align: center;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/node_modules/three/build/three.module.js",
+        "three/addons/": "/node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="hud-time-card">
+    <div id="hud-clock">18:00</div>
+    <div class="hud-time-meta">
+      <span id="hud-time">Golden Sunset</span>
+      <span class="rate">3m = 1h</span>
+    </div>
+  </div>
+
+  <div id="hud-location">
+    <div id="hud-district">Almaty Boulevard</div>
+    <div class="hud-meta">
+      <span>Apples <b id="hud-apples">0 / 6</b></span>
+    </div>
+  </div>
+
+  <div id="hud-toast"></div>
+  <div id="hud-prompt"></div>
+
+  <div id="welcome-banner">
+    <h1>Explore Almaty 3D</h1>
+    <p>Click to look · WASD walk · Shift sprint · Space jump · E/C sit · Z lie</p>
+  </div>
+
+  <div id="hud-controls">
+    <div><kbd>WASD</kbd> Walk &nbsp; <kbd>Shift</kbd> Sprint</div>
+    <div><kbd>Space</kbd> Jump &nbsp; <kbd>F</kbd> Wave</div>
+    <div><kbd>E</kbd> Sit Bench &nbsp; <kbd>C</kbd> Sit &nbsp; <kbd>Z</kbd> Lie</div>
+    <div><kbd>Mouse</kbd> Look &nbsp; <kbd>V</kbd> Camera</div>
+    <div><kbd>T</kbd> Skip Time &nbsp; <kbd>H</kbd> Hide Keys</div>
+    <div><kbd>M</kbd> Map (<kbd>1-6</kbd>)</div>
+  </div>
+
+  <div id="radar-wrap">
+    <canvas id="radar" width="160" height="160"></canvas>
+  </div>
+
+  <div id="map-modal">
+    <div class="map-card">
+      <h2>Almaty Fast Travel</h2>
+      <button class="warp-btn" data-warp="-72,-29,3.1416,Republic Square">Republic Square <span>[1]</span></button>
+      <button class="warp-btn" data-warp="22,-23,2.75,Hotel Kazakhstan">Hotel Kazakhstan <span>[2]</span></button>
+      <button class="warp-btn" data-warp="-48,36,1.5708,Arbat Walk">Arbat Pedestrian Walk <span>[3]</span></button>
+      <button class="warp-btn" data-warp="48,22,0,Zenkov Cathedral">Zenkov Cathedral &amp; Park <span>[4]</span></button>
+      <button class="warp-btn" data-warp="88,-68,-1.75,Kok-Tobe Summit">Kok-Tobe Summit &amp; TV Tower <span>[5]</span></button>
+      <button class="warp-btn" data-warp="-10,-24,3.1416,City 15x4 Parking">City 15x4 Parking <span>[6]</span></button>
+      <div class="map-hint">Press M or click a location to travel</div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
